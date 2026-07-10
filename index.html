@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Orbital is an interactive deep-space simulation with galaxy motion, orbital mechanics, and a central black hole."
+    />
+    <meta name="theme-color" content="#03060c" />
+    <title>Orbital - Universe Simulator</title>
+  </head>
+  <body>
+    <main class="experience" aria-label="Orbital interactive universe simulator">
+      <canvas id="universe-canvas" aria-label="Interactive three dimensional universe"></canvas>
+
+      <div class="atmosphere" aria-hidden="true"></div>
+      <div class="scanline" aria-hidden="true"></div>
+
+      <section class="loading-screen" id="loading-screen" aria-live="polite">
+        <div class="loading-mark">
+          <span class="loading-orbit loading-orbit-one"></span>
+          <span class="loading-orbit loading-orbit-two"></span>
+          <span class="loading-core"></span>
+        </div>
+        <p>Composing local volume</p>
+      </section>
+
+      <div class="hud" id="hud" hidden>
+        <header class="masthead">
+          <button class="wordmark" id="reset-view" type="button" aria-label="Reset camera view">
+            <span class="wordmark-rule"></span>
+            <span>ORBITAL</span>
+          </button>
+          <p class="masthead-status" id="system-status"><span></span> local volume</p>
+        </header>
+
+        <aside class="observer-panel panel-shell" aria-label="Local universe readings">
+          <p class="eyebrow">Universe / local volume</p>
+          <div class="reading-list">
+            <div class="reading-row">
+              <span>Focus</span>
+              <strong id="focus-value">Asteron core</strong>
+            </div>
+            <div class="reading-row">
+              <span>Mass</span>
+              <strong>4.18 × 10⁹ M☉</strong>
+            </div>
+            <div class="reading-row">
+              <span>Scale</span>
+              <strong>642.6 kly</strong>
+            </div>
+            <div class="reading-row">
+              <span>Epoch</span>
+              <strong id="epoch-value">2484.02</strong>
+            </div>
+          </div>
+          <p class="observer-note">Drag to orbit. Select a world to follow its path.</p>
+        </aside>
+
+        <aside class="control-panel panel-shell" aria-label="Simulation controls">
+          <div class="control-topline">
+            <p class="eyebrow">Temporal navigation</p>
+            <button class="quiet-button" id="reset-time" type="button">Reset</button>
+          </div>
+
+          <div class="time-readout">
+            <span>Time flow</span>
+            <strong id="speed-value">1.0×</strong>
+          </div>
+
+          <label class="range-label" for="time-speed">
+            <span>Slow</span>
+            <span>Rapid</span>
+          </label>
+          <input id="time-speed" type="range" min="0" max="100" value="32" step="1" aria-label="Time speed" />
+
+          <div class="preset-row" aria-label="Time speed presets">
+            <button class="preset-button" type="button" data-speed="0.25">0.25×</button>
+            <button class="preset-button is-active" type="button" data-speed="1">1×</button>
+            <button class="preset-button" type="button" data-speed="12">12×</button>
+            <button class="preset-button" type="button" data-speed="120">120×</button>
+          </div>
+
+          <div class="toggle-list">
+            <label class="toggle-row" for="follow-core">
+              <span>
+                <strong>Follow core</strong>
+                <small>Keep the singularity composed</small>
+              </span>
+              <input id="follow-core" type="checkbox" checked />
+              <i aria-hidden="true"></i>
+            </label>
+            <label class="toggle-row" for="show-paths">
+              <span>
+                <strong>Orbital paths</strong>
+                <small>Reveal gravitational tracks</small>
+              </span>
+              <input id="show-paths" type="checkbox" checked />
+              <i aria-hidden="true"></i>
+            </label>
+            <label class="toggle-row" for="show-nebula">
+              <span>
+                <strong>Nebulae</strong>
+                <small>Diffuse stellar nurseries</small>
+              </span>
+              <input id="show-nebula" type="checkbox" checked />
+              <i aria-hidden="true"></i>
+            </label>
+          </div>
+
+          <label class="focus-picker" for="body-focus">
+            <span>Focus target</span>
+            <select id="body-focus">
+              <option value="overview">Overview</option>
+              <option value="core">Asteron core</option>
+              <option value="aurelia">Aurelia</option>
+              <option value="neris">Neris</option>
+              <option value="vesper">Vesper</option>
+              <option value="caldera">Caldera</option>
+              <option value="orrery">Orrery</option>
+            </select>
+          </label>
+        </aside>
+
+        <section class="selection-card" id="selection-card" aria-live="polite" hidden>
+          <p class="eyebrow">Selected body</p>
+          <div class="selection-content">
+            <div class="selection-swatch" id="selection-swatch"></div>
+            <div>
+              <h2 id="selection-name">Aurelia</h2>
+              <p id="selection-meta">Volcanic terrestrial world</p>
+            </div>
+          </div>
+          <div class="selection-stats">
+            <span id="selection-orbit">Orbit 18.6 d</span>
+            <span id="selection-period">Year 0.31 y</span>
+          </div>
+        </section>
+
+        <footer class="transport" aria-label="Transport controls">
+          <button class="transport-button" id="slow-down" type="button" aria-label="Slow down time">Slower</button>
+          <button class="transport-main" id="toggle-playback" type="button" aria-pressed="false">Pause</button>
+          <button class="transport-button" id="speed-up" type="button" aria-label="Speed up time">Faster</button>
+        </footer>
+
+        <p class="hover-label" id="hover-label" hidden></p>
+        <div class="data-line" aria-hidden="true">
+          <span id="motion-readout">Orbiting 5 worlds</span>
+          <span>Analytic gravity model</span>
+        </div>
+      </div>
+
+      <section class="webgl-fallback" id="webgl-fallback" hidden>
+        <p class="eyebrow">Rendering unavailable</p>
+        <h1>Orbital needs WebGL to draw the universe.</h1>
+        <p>Please open this experience in a modern browser with hardware acceleration enabled.</p>
+      </section>
+    </main>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
